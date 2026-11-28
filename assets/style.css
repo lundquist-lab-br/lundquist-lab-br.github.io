@@ -99,6 +99,10 @@ ol.pubs b.me{font-weight:600;color:var(--ink)}
 .person img{width:118px;height:118px;border-radius:10px;object-fit:cover;background:var(--navy)}
 .person h3{margin:0}
 .person .role{color:var(--accent);font-size:.95rem;margin:.15em 0 .6em}
+.collab{border-left:3px solid var(--line);padding:2px 0 2px 20px;margin:24px 0}
+.collab h3{margin:0 0 .15em}
+.collab .role{margin:0 0 .5em;font-size:.93rem}
+.collab p:last-child{margin-bottom:0;color:var(--muted);font-size:.97rem}
 .tags{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
 .tags li{background:var(--accent-soft);color:#8a3c1d;border-radius:20px;padding:4px 12px;font-size:.84rem}
 
