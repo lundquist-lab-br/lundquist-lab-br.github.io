@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research &middot; Lundquist Lab</title>
+<meta name="description" content="Computational design of inhibitors targeting the type III secretion system needle proteins EscF and EspA, and structural studies of bacterial DNA-organising proteins.">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/img/mark.png" alt=""> Lundquist Lab</a>
+    <nav class="site">
+      <a href="index.html">Home</a>
+      <a href="research.html" aria-current="page">Research</a>
+      <a href="publications.html">Publications</a>
+      <a href="people.html">People</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <h1>Research</h1>
+
+    <h2 style="margin-top:1.4rem">Inhibiting the type III secretion system</h2>
+    <p class="lead">The type III secretion system is a molecular syringe. A basal body spans
+    the bacterial envelope, a needle projects from it, and in attaching and effacing
+    pathogens a filament extends that needle until it reaches the host cell, where a
+    translocon pore completes the conduit. Effector proteins pass through and enter the host
+    cytoplasm directly. Without that apparatus, the pathogen cannot establish infection.</p>
+
+    <p>Our targets are the two extracellular components of the conduit in enteropathogenic
+    and enterohemorrhagic <i>E. coli</i>: the <strong>EscF</strong> needle and the
+    <strong>EspA</strong> filament. Both are polymers of a single small subunit, which means
+    their assembly depends on one repeated protein-protein interface. An agent that blocks
+    that interface should prevent the apparatus from being built at all.</p>
+
+    <div class="figrow">
+      <figure class="panel">
+        <img src="assets/img/espa_side.png" alt="EspA filament rendered from the side">
+        <figcaption><strong>EspA filament.</strong> Cryo-EM structure 7KHW at 3.4 &Aring;,
+        50 subunits, coloured along the filament. The helical repeat rises 4.4 &Aring; and
+        turns 64.3&deg; per subunit.</figcaption>
+      </figure>
+      <figure class="panel">
+        <img src="assets/img/needle_axial.png" alt="T3SS needle viewed down its axis">
+        <figcaption><strong>The needle.</strong> Cryo-EM structure 6DWB at 3.3 &Aring;,
+        30 subunits of PrgI from <i>Salmonella enterica</i>, which is 55% similar to EscF
+        and serves as the structural reference for it.</figcaption>
+      </figure>
+    </div>
+
+    <h3>The pipeline</h3>
+    <ol class="steps">
+      <li><strong>Structural modeling</strong>
+        <p>Generate high-confidence structures of EscF and EspA with co-folding predictors
+        (AlphaFold 3, Boltz-2) and template modeling (SWISS-MODEL).</p></li>
+      <li><strong>Interface characterization</strong>
+        <p>Model the multimeric assemblies to map the native architecture, identify conserved
+        protein-protein interaction sites, evaluate interface energetics, and extract the
+        binding hotspots that will guide where an inhibitor should sit.</p></li>
+      <li><strong>De novo inhibitor design</strong>
+        <p>Generate interface-specific protein binders with RFdiffusion and ProteinMPNN,
+        predict their structures, and filter the designs on energetics and on whether they
+        actually satisfy the interface requirements.</p></li>
+      <li><strong>Validation and variant analysis</strong>
+        <p>Test complex stability and binding energetics in molecular dynamics, and map
+        clinical sequence variants so that a design works across the strains that matter
+        rather than against one reference sequence.</p></li>
+    </ol>
+
+    <div class="band">
+      <div class="wrap">
+        <h2 style="margin-top:0">Why anti-virulence</h2>
+        <p class="lead">Bactericidal antibiotics kill, and killing is exactly the problem for
+        some pathogens. In enterohemorrhagic <i>E. coli</i>, lysis releases Shiga toxin and
+        can precipitate hemolytic uremic syndrome, so the standard drug class is
+        contraindicated. Targeting a structural virulence mechanism instead of an essential
+        survival pathway disarms the pathogen without that consequence, and because the
+        target is not required for growth in the absence of a host, the selective pressure
+        driving resistance is weaker.</p>
+      </div>
+    </div>
+
+    <h2>Bacterial DNA organisation</h2>
+    <p class="lead">A second line of work concerns how bacteria package and silence DNA.
+    Nucleoid-associated proteins of the H-NS family bind AT-rich sequence with little
+    specificity, oligomerise into filaments along the duplex, and silence horizontally
+    acquired genes. Plasmid-maintenance regulators share that architecture.</p>
+    <p>We model these assemblies and simulate them, asking which oligomerisation interface
+    builds the filament, how the DNA-binding domains are arranged along the duplex, and what
+    the ionic environment does to the engagement. The full pipeline for the
+    <i>Bartonella henselae</i> KorA and KorB regulators, from structure prediction through
+    system construction, simulation and analysis, is public:</p>
+    <p><a href="https://github.com/lundquist-lab-br/BheKorAB-Modeling">github.com/lundquist-lab-br/BheKorAB-Modeling</a></p>
+
+    <h2>Methods and tools</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Structure prediction</h3>
+        <p>AlphaFold 3, Boltz-2, Chai-1 and SWISS-MODEL, including restrained co-folding to
+        test competing assembly hypotheses rather than accept a single prediction.</p>
+      </div>
+      <div class="card">
+        <h3>Protein design</h3>
+        <p>RFdiffusion for backbone generation and ProteinMPNN for sequence design, with
+        predicted-structure and energetic filters on every candidate.</p>
+      </div>
+      <div class="card">
+        <h3>Molecular dynamics</h3>
+        <p>All-atom simulation in NAMD with the CHARMM36m force field, run on GPU
+        allocations at the Santos Dumont cluster (LNCC).</p>
+      </div>
+      <div class="card">
+        <h3>Analysis</h3>
+        <p>MDAnalysis and VMD, with purpose-written Python for interface occupancy,
+        DNA engagement and ion-atmosphere measurements.</p>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    Lundquist Lab, UNIFESP &middot;
+    <a href="https://github.com/lundquist-lab-br">GitHub</a> &middot;
+    Structure images rendered from public Protein Data Bank entries.
+  </div>
+</footer>
+
+</body>
+</html>
