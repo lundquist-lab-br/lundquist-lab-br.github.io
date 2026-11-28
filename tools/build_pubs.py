@@ -15,7 +15,29 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIB = os.path.join(ROOT, "data", "publications.bib")
-OUT = os.path.join(ROOT, "publications.html")
+OUTS = {
+    "en": (os.path.join(ROOT, "publications.html"), ""),
+    "pt": (os.path.join(ROOT, "pt", "publications.html"), "../"),
+}
+# nav labels, page copy and the language switch, per language
+L10N = {
+    "en": dict(nav=["Home", "Research", "Publications", "People", "Contact"],
+               contact="index.html#contact", title="Publications",
+               lede=('%d articles, numbered from the earliest. A continuously updated list, '
+                     'with citation counts, is on '
+                     '<a href="https://scholar.google.com/citations?user=3HhHtg0AAAAJ">Google Scholar</a>.'),
+               foot="Structure images rendered from public Protein Data Bank entries.",
+               etal="et al. (%d authors)", switch='<strong>EN</strong> &middot; <a href="pt/publications.html" hreflang="pt-BR">PT</a>',
+               alt='<link rel="alternate" hreflang="pt-BR" href="pt/publications.html">'),
+    "pt": dict(nav=["In&iacute;cio", "Pesquisa", "Publica&ccedil;&otilde;es", "Equipe", "Contato"],
+               contact="index.html#contato", title="Publica&ccedil;&otilde;es",
+               lede=('%d artigos, numerados a partir do mais antigo. Uma lista continuamente '
+                     'atualizada, com contagem de cita&ccedil;&otilde;es, est&aacute; no '
+                     '<a href="https://scholar.google.com/citations?user=3HhHtg0AAAAJ">Google Acad&ecirc;mico</a>.'),
+               foot="Imagens estruturais geradas a partir de entradas p&uacute;blicas do Protein Data Bank.",
+               etal="et al. (%d autores)", switch='<a href="../publications.html" hreflang="en">EN</a> &middot; <strong>PT</strong>',
+               alt='<link rel="alternate" hreflang="en" href="../publications.html">'),
+}
 # surname(s) to highlight in the author list
 # surname(s), or a group-author name, to show in bold
 HIGHLIGHT = ["Lundquist", "Bits to Binders"]
@@ -57,7 +79,7 @@ def parse_bib(text):
     return entries
 
 
-def fmt_authors(raw):
+def fmt_authors(raw, etal="et al. (%d authors)"):
     """'Lastname, F and Other, G' or 'Smith, J' -> 'J Smith, G Other'."""
     out = []
     for a in re.split(r"\s+and\s+", raw):
@@ -84,7 +106,7 @@ def fmt_authors(raw):
         head = out[:cap]
         tail = [n for n in out[cap:] if "class='me'" in n]
         shown = head + (["&hellip;"] + tail if tail else [])
-        return ", ".join(shown) + " et al. (%d authors)" % len(out)
+        return ", ".join(shown) + " " + etal % len(out)
     return ", ".join(out)
 
 
@@ -104,35 +126,35 @@ def link(e):
 
 
 HEAD = """<!DOCTYPE html>
-<html lang="en">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Publications &middot; Lundquist Lab</title>
-<link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/style.css">
+<title>{title} &middot; Lundquist Lab</title>
+{alt}
+<link rel="icon" href="{up}assets/img/favicon.png">
+<link rel="stylesheet" href="{up}assets/style.css">
 </head>
 <body>
 
 <header class="site">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="assets/img/mark.png" alt=""> Lundquist Lab</a>
+    <a class="brand" href="index.html"><img src="{up}assets/img/mark.png" alt=""> Lundquist Lab</a>
     <nav class="site">
-      <a href="index.html">Home</a>
-      <a href="research.html">Research</a>
-      <a href="publications.html" aria-current="page">Publications</a>
-      <a href="people.html">People</a>
-      <a href="index.html#contact">Contact</a>
+      <a href="index.html">{n0}</a>
+      <a href="research.html">{n1}</a>
+      <a href="publications.html" aria-current="page">{n2}</a>
+      <a href="people.html">{n3}</a>
+      <a href="{contact}">{n4}</a>
+      <span class="lang">{switch}</span>
     </nav>
   </div>
 </header>
 
 <main>
   <div class="wrap">
-    <h1>Publications</h1>
-    <p class="lead">%d articles, numbered from the earliest. A continuously updated list,
-    with citation counts, is on
-    <a href="https://scholar.google.com/citations?user=3HhHtg0AAAAJ">Google Scholar</a>.</p>
+    <h1>{title}</h1>
+    <p class="lead">{lede}</p>
 """
 
 FOOT = """  </div>
@@ -142,7 +164,7 @@ FOOT = """  </div>
   <div class="wrap">
     Lundquist Lab, UNIFESP &middot;
     <a href="https://github.com/lundquist-lab-br">GitHub</a> &middot;
-    Structure images rendered from public Protein Data Bank entries.
+    {foot}
   </div>
 </footer>
 
@@ -151,14 +173,12 @@ FOOT = """  </div>
 """
 
 
-def main():
-    with open(BIB, encoding="utf-8") as fh:
-        entries = parse_bib(fh.read())
-    if not entries:
-        sys.exit("no entries parsed from " + BIB)
-    entries.sort(key=lambda e: (int(e.get("year", 0) or 0), e.get("title", "")), reverse=True)
-
-    parts = [HEAD % len(entries)]
+def render(entries, lang, out_path, up):
+    cfg = L10N[lang]
+    parts = [HEAD.format(lang="pt-BR" if lang == "pt" else "en", up=up,
+                         title=cfg["title"], alt=cfg["alt"], contact=cfg["contact"],
+                         switch=cfg["switch"], lede=cfg["lede"] % len(entries),
+                         **{f"n{i}": n for i, n in enumerate(cfg["nav"])})]
     year = None
     # numbered from the earliest publication, so the list reads newest first
     # while entry 1 stays the oldest paper
@@ -183,14 +203,25 @@ def main():
             "      <li><span class='n'>%d</span><span class='t'>%s</span>"
             "<span class='a'>%s</span>"
             "<span class='a'><span class='j'>%s</span></span></li>\n"
-            % (number, title, fmt_authors(e.get("author", "")), ", ".join(b for b in bits if b))
-        )
+            % (number, title, fmt_authors(e.get("author", ""), cfg["etal"]),
+               ", ".join(b for b in bits if b)))
     parts.append("    </ol>\n")
-    parts.append(FOOT)
-
-    with open(OUT, "w", encoding="utf-8") as fh:
+    parts.append(FOOT.format(foot=cfg["foot"]))
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as fh:
         fh.write("".join(parts))
-    print(f"wrote {OUT} with {len(entries)} entries")
+    return out_path
+
+
+def main():
+    with open(BIB, encoding="utf-8") as fh:
+        entries = parse_bib(fh.read())
+    if not entries:
+        sys.exit("no entries parsed from " + BIB)
+    entries.sort(key=lambda e: (int(e.get("year", 0) or 0), e.get("title", "")), reverse=True)
+    for lang, (out_path, up) in OUTS.items():
+        render(entries, lang, out_path, up)
+        print(f"wrote {out_path} with {len(entries)} entries")
 
 
 if __name__ == "__main__":

@@ -13,12 +13,31 @@ exactly as they appear here.
 index.html          home: hero, the problem, research summary, contact
 research.html       the T3SS work in depth, the pipeline, the DNA-organisation work
 publications.html   GENERATED from data/publications.bib, do not edit by hand
-people.html         lab members and the invitation to join
-assets/style.css    the whole stylesheet
+people.html         lab members, collaborators, the invitation to join
+pt/                 the same four pages in Portuguese
+assets/style.css    the whole stylesheet, shared by both languages
 assets/img/         structure renders, header mark, favicon
 data/publications.bib   the publication list, single source of truth
-tools/build_pubs.py     regenerates publications.html from the .bib
+tools/build_pubs.py     regenerates BOTH publications pages from the .bib
 ```
+
+## Languages
+
+English is the default and lives at the root; Portuguese lives under `pt/`. The header
+carries an EN / PT control that links to the same page in the other language, and each page
+declares its counterpart with `<link rel="alternate" hreflang=...>` so search engines pair
+them.
+
+Editing prose means editing both copies: `research.html` and `pt/research.html` are separate
+files, deliberately, because a static site has nowhere to put shared content. Keep the
+section order identical so the two stay comparable, and keep the Portuguese terminology
+consistent with how the work is described in Portuguese elsewhere (injectissomo,
+mini-prote&iacute;nas, interface de polimeriza&ccedil;&atilde;o, propens&atilde;o &agrave;
+agrega&ccedil;&atilde;o, pedestais de actina).
+
+The publications page is the exception: one generator writes both, so adding a paper updates
+the English and Portuguese lists together. Only the page furniture is translated, since
+article titles stay in their language of publication.
 
 ## Editing
 
