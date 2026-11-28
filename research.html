@@ -35,11 +35,15 @@
     translocon pore completes the conduit. Effector proteins pass through and enter the host
     cytoplasm directly. Without that apparatus, the pathogen cannot establish infection.</p>
 
-    <p>Our targets are the two extracellular components of the conduit in enteropathogenic
-    and enterohemorrhagic <i>E. coli</i>: the <strong>EscF</strong> needle and the
-    <strong>EspA</strong> filament. Both are polymers of a single small subunit, which means
-    their assembly depends on one repeated protein-protein interface. An agent that blocks
-    that interface should prevent the apparatus from being built at all.</p>
+    <p>Our primary target is the <strong>EspA</strong> filament of enteropathogenic
+    <i>E. coli</i>, with the <strong>EscF</strong> needle held in reserve. Both are polymers
+    of a single small subunit, so assembly depends on one repeated protein-protein interface,
+    and an agent that blocks that interface should prevent the apparatus from being built at
+    all. EspA leads because its assembled filament has been solved by cryo-EM, which defines
+    the polymerisation interface explicitly, and because interface residues there have been
+    validated functionally by mutagenesis. The translocon proteins EspB and EspD were dropped
+    as design targets for the opposite reason: with no structure of the assembled translocon,
+    design against them would rest on unvalidated predicted models.</p>
 
     <div class="figrow">
       <figure class="panel">
@@ -56,23 +60,52 @@
       </figure>
     </div>
 
+    <h3>Where the design epitope came from</h3>
+    <p>Each EspA protomer buries 5,188 &Aring;&sup2; when it joins the filament, split across
+    two non-overlapping axial contact faces of roughly equal size. That number settles the
+    strategy: blocking polymerisation means covering one of those faces, not plugging a
+    pocket, which is why the inhibitors are designed mini-proteins rather than fragments or
+    small molecules. Polymerisation interfaces are extensive, flat and short of deep
+    cavities, so a low-molecular-weight ligand has nothing to grip.</p>
+
+    <p>The epitope was then selected where two independent criteria converge: buried
+    interface area, and per-residue aggregation propensity, the latter because the
+    aggregation propensity of a contact surface is one of the measures associated with
+    experimental success in binder design campaigns. Five residues satisfy both,
+    <strong>I61, F64, L149, L158 and L169</strong>. The face carrying them has a mean
+    aggregation propensity of 2.19, against 0.29 for the opposite face and 0.45 for the
+    protein as a whole. The two criteria are not correlated along the chain, so their
+    agreement on one set of residues is independent evidence rather than the same signal
+    counted twice.</p>
+
+    <p>Across 19 distinct full-length EspA sequences from <i>Escherichia</i> and
+    <i>Citrobacter</i>, I61, L149, L158 and L169 are invariant and F64 is conserved in 15.
+    One caveat travels with these numbers: they come from a single static structure, without
+    side-chain relaxation.</p>
+
     <h3>The pipeline</h3>
     <ol class="steps">
       <li><strong>Structural modeling</strong>
-        <p>Generate high-confidence structures of EscF and EspA with co-folding predictors
-        (AlphaFold 3, Boltz-2) and template modeling (SWISS-MODEL).</p></li>
+        <p>High-confidence structures of the target and its assemblies from co-folding
+        predictors (AlphaFold 3, Boltz-2) and template modeling.</p></li>
       <li><strong>Interface characterization</strong>
-        <p>Model the multimeric assemblies to map the native architecture, identify conserved
-        protein-protein interaction sites, evaluate interface energetics, and extract the
-        binding hotspots that will guide where an inhibitor should sit.</p></li>
-      <li><strong>De novo inhibitor design</strong>
-        <p>Generate interface-specific protein binders with RFdiffusion and ProteinMPNN,
-        predict their structures, and filter the designs on energetics and on whether they
-        actually satisfy the interface requirements.</p></li>
-      <li><strong>Validation and variant analysis</strong>
-        <p>Test complex stability and binding energetics in molecular dynamics, and map
-        clinical sequence variants so that a design works across the strains that matter
-        rather than against one reference sequence.</p></li>
+        <p>Map the native architecture, quantify what each protomer buries, score conserved
+        interface sites and aggregation propensity, and reduce that to a design epitope.</p></li>
+      <li><strong>De novo binder design</strong>
+        <p>Generative diffusion conditioned on the target surface, sequence design with a
+        solubility-oriented model, then filtering by predicted structure of the complex. The
+        first campaign has generated over a hundred mini-proteins against this epitope with
+        RFdiffusion3 and LigandMPNN; they are under evaluation.</p></li>
+      <li><strong>Simulation and variant analysis</strong>
+        <p>All-atom molecular dynamics of the protein-inhibitor complexes with binding free
+        energy estimates, and sequence-variant analysis so a design works across clinical
+        isolates rather than against one reference sequence.</p></li>
+      <li><strong>Experimental validation</strong>
+        <p>Designs go to collaborating laboratories in the department for testing against
+        their collection of clinical EPEC isolates. The agreed functional readout is
+        immunofluorescence counting of actin pedestals on infected epithelial cells, which
+        depends on Tir translocation through the EspA filament and so measures blockade of
+        assembly directly rather than an indirect effect on adherence.</p></li>
     </ol>
 
     <div class="band">

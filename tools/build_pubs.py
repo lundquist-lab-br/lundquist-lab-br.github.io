@@ -17,7 +17,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIB = os.path.join(ROOT, "data", "publications.bib")
 OUT = os.path.join(ROOT, "publications.html")
 # surname(s) to highlight in the author list
-HIGHLIGHT = ["Lundquist"]
+# surname(s), or a group-author name, to show in bold
+HIGHLIGHT = ["Lundquist", "Bits to Binders"]
 
 
 GREEK = {
@@ -71,11 +72,19 @@ def fmt_authors(raw):
         else:
             bits = a.split()
             last, first = bits[-1], " ".join(bits[:-1])
-        name = f"{first} {last}".strip()
-        name = html.escape(name)
-        if any(h in last for h in HIGHLIGHT):
+        plain = f"{first} {last}".strip()
+        name = html.escape(plain)
+        if any(h in plain for h in HIGHLIGHT):
             name = f"<b class='me'>{name}</b>"
         out.append(name)
+    # very long consortium author lists are truncated, but a highlighted
+    # name is always kept visible even when it falls past the cap
+    cap = 12
+    if len(out) > 20:
+        head = out[:cap]
+        tail = [n for n in out[cap:] if "class='me'" in n]
+        shown = head + (["&hellip;"] + tail if tail else [])
+        return ", ".join(shown) + " et al. (%d authors)" % len(out)
     return ", ".join(out)
 
 
