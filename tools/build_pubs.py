@@ -121,8 +121,9 @@ HEAD = """<!DOCTYPE html>
 <main>
   <div class="wrap">
     <h1>Publications</h1>
-    <p class="lead">%d peer-reviewed articles. This page is generated from
-    <code>data/publications.bib</code>.</p>
+    <p class="lead">%d articles, numbered from the earliest. A continuously updated list,
+    with citation counts, is on
+    <a href="https://scholar.google.com/citations?user=3HhHtg0AAAAJ">Google Scholar</a>.</p>
 """
 
 FOOT = """  </div>
@@ -150,7 +151,10 @@ def main():
 
     parts = [HEAD % len(entries)]
     year = None
-    for e in entries:
+    # numbered from the earliest publication, so the list reads newest first
+    # while entry 1 stays the oldest paper
+    for i, e in enumerate(entries):
+        number = len(entries) - i
         y = e.get("year", "n.d.")
         if y != year:
             if year is not None:
@@ -167,10 +171,10 @@ def main():
         if e.get("pages"):
             bits.append(html.escape(e["pages"].replace("--", "\u2013")))
         parts.append(
-            "      <li><span class='t'>%s</span>"
+            "      <li><span class='n'>%d</span><span class='t'>%s</span>"
             "<span class='a'>%s</span>"
             "<span class='a'><span class='j'>%s</span></span></li>\n"
-            % (title, fmt_authors(e.get("author", "")), ", ".join(b for b in bits if b))
+            % (number, title, fmt_authors(e.get("author", "")), ", ".join(b for b in bits if b))
         )
     parts.append("    </ol>\n")
     parts.append(FOOT)
